@@ -1,0 +1,3 @@
+# Clipping pipeline: source video and temp files stay out of git
+input/
+output/work/
