@@ -163,18 +163,19 @@ I read each candidate's transcript text (plus a few sentences of context on both
 | Container | MP4 with `+faststart` |
 | Captions | **None yet** |
 
-### 4a. Reframe: keep the speaker's face centered
+### 4a. Reframe: keep the speaker's face centered (smooth, shot-aware)
 
 The source is horizontal (for example 2560x1440). A 9:16 crop is cut from the full height (crop width = height × 9/16, so 810 px wide for 1440p) and then scaled to 1080x1920.
 
-1. **Detect faces.** For each clip, sample frames at 5 fps with ffmpeg and run an OpenCV face detector (DNN/YuNet, or a Haar cascade as a fallback) on each one.
-2. **Pick the speaker.** If there are several faces, use the largest one, which is usually the closest and the one talking. Frames with no face carry the last known position forward.
-3. **Smooth the motion.** Apply a moving average of about 1 s, plus a dead zone: the crop only moves if the face drifts more than 5% of the frame width from center. This prevents jitter.
-4. **Clamp the crop.** `x` stays between `0` and `source_width - crop_width`, so the crop never leaves the frame.
-5. **Apply the crop.**
-   - If the face barely moves during the clip (range under 10% of the frame width), use a static crop at the median face position.
-   - Otherwise, write the smoothed x-positions to an ffmpeg `sendcmd` file that updates the `crop` filter's `x` over time.
-6. **Fallback.** If no face is found in the whole clip, use a centered crop and note it in the report.
+1. **Make an excerpt.** Cut the clip's span out of the source once, as a high-quality intermediate file (`output/work/clipN_excerpt.mkv`). Tracking and rendering both read this file without seeking, so frame N is the same frame in every step.
+2. **Detect faces on every frame** with OpenCV YuNet at 1280x720. That resolution also catches small faces, such as a webcam window inside a screen recording.
+3. **Find shot cuts** from frame-to-frame color-histogram changes. Each shot is reframed on its own, and the camera may only jump at a cut.
+4. **Reject outliers** inside a shot: any detection far from the 1 s rolling median, or much bigger than usual (another face, such as a pet), is dropped and filled in by interpolation.
+5. **Smooth the path.** Use a zero-lag Gaussian with sigma 1.2 s. Tighten it only if the face would come within 60 px of the crop edge. If the path barely moves (range under 40 px), lock the shot in place.
+6. **Move the crop on every frame** (`sendcmd` per source frame), never in 5-per-second steps. Clamp `x` to `0 … source_width - crop_width`.
+7. **Small face in a corner** (a webcam window on a screen recording): if a full-height crop would leave the face in the bottom 25% of the frame, frame that window on its own instead. Scale a square around the face to 1080 px wide, place it so the face sits at about 45–55% of the frame height, and fill the rest with a blurred, darkened copy. Switch layouts exactly on the shot's cut frames.
+8. **Fallback:** if no face is found in a shot, use a centered crop and note it in the report.
+9. **Punch-ins near cuts:** a punch-in that would start within 0.3 s after a cut starts on the cut instead. One that would end within 0.3 s before a cut holds until the cut.
 
 ### 4b. Render each clip
 

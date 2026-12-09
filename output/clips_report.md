@@ -15,7 +15,7 @@ Clips: 2 (top 2 requested; both scored 8.8, above the 7.0 threshold)
 - **Reason:** Opens on a raw confession (240 lb, "damn near obese") and builds to a real result: he commits to a marathon and runs it. It closes on a clear lesson: if you're undisciplined in the gym or with your diet, you'll be undisciplined with work.
 - **Opening line:** "I was 240 freaking pounds if you look back at some of my old videos…"
 - **Closing line:** "…you're going to be undisciplined with work."
-- **Reframe:** dynamic face tracking (face found in 249/249 sampled frames)
+- **Reframe (v2, re-rendered):** per-frame face tracking on all 1,194 frames, smoothed per shot (4 shots, cuts at 2.6 s, 5.1 s, 10.27 s). Photo and trading-screen shots are locked; desk and sauna shots use a slow zero-lag follow (max 72 source px/s, ≤3 px per frame). On the trading screen (2.6–5.1 s) the small webcam window is framed in the centre over a blurred fill, so his face stays in view. The dog's face (detected at 9.0 s) is rejected as an outlier.
 
 ## clip2.mp4: "Why Millionaires Don't Start 5 Businesses at Once"
 - **Time:** 00:06:39.25 → 00:07:31.32 (52.1 s)
