@@ -252,7 +252,9 @@ function burst(t,type,f0,f1,q,vol,dec,rate){
   s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+dec+.05);
 }
 function slapSound(power,side){
-  if(muted||!audio())return;
+  if(muted)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!audio())return;
   if(ac.state==='suspended')ac.resume().catch(()=>{});
   const S=skin.snd,t=ac.currentTime,v=.6+.4*power,j=(.9+Math.random()*.2)*(side?1.08:1)*S.p;
   burst(t,'highpass',3200*j,0,.7,.35*v*S.crack,.035,1);           // crack
@@ -301,6 +303,7 @@ function slap(side,px,py){
   if(!calm)ripples.push({x,y,age:0,amp:power});
   wake();
   slapSound(power,i);
+  if(!muted)setTimeout(()=>{if(!ac||ac.state!=='running')say('Your browser is blocking sound. Tap Sound on at the top, and check your phone is not on silent.')},700);
   if(!gl&&!calm)stage.animate([{transform:'scale(1.06,.92)'},{transform:'scale(.97,1.04)'},{transform:'scale(1.01,.99)'},{transform:'none'}],{duration:500,easing:'ease-out'});
   if(!calm)word(px,py);
   try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
@@ -377,14 +380,23 @@ addEventListener('keydown',e=>{
 });
 /* phones only allow sound to start on a finger lift or click, so unlock audio there too */
 let primed=false;
+/* iPhones mute web sound when the ringer switch is on silent; asking for
+   "playback" audio (and playing a silent clip) lets the slaps through */
+let sil=null;
 function prime(){
-  if(muted||!audio())return;
+  if(muted)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!sil){try{sil=new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA');sil.loop=true;sil.setAttribute('playsinline','');sil.volume=.01}catch(e){}}
+  if(sil&&sil.paused&&!document.hidden)sil.play().catch(()=>{});
+  if(!audio())return;
   if(ac.state!=='running')ac.resume().catch(()=>{});
   if(!primed){try{const b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,22050);b.connect(ac.destination);b.start(0);primed=true}catch(e){}}
 }
 for(const ev of ['pointerup','touchend','click','keydown'])addEventListener(ev,prime,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&sil)sil.pause()});
 mute.addEventListener('click',()=>{
   muted=!muted;mute.textContent=muted?'Sound off':'Sound on';mute.setAttribute('aria-pressed',muted);
+  if(!muted){prime();slapSound(.6,0)}
 });
 
 /* stress creeps back slowly while you rest */
