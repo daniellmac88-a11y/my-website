@@ -375,6 +375,14 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){e.preventDefault();slap('L')}
   if(e.key==='ArrowRight'){e.preventDefault();slap('R')}
 });
+/* phones only allow sound to start on a finger lift or click, so unlock audio there too */
+let primed=false;
+function prime(){
+  if(muted||!audio())return;
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+  if(!primed){try{const b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,22050);b.connect(ac.destination);b.start(0);primed=true}catch(e){}}
+}
+for(const ev of ['pointerup','touchend','click','keydown'])addEventListener(ev,prime,true);
 mute.addEventListener('click',()=>{
   muted=!muted;mute.textContent=muted?'Sound off':'Sound on';mute.setAttribute('aria-pressed',muted);
 });
