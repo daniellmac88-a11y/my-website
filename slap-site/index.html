@@ -4,25 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jelly Slap</title>
-<meta name="claude:search" content="A stress-relief toy page with one glowing purple jelly that has two cheeks. Tap or click either cheek to hear a wet, wobbly slap and watch the jelly squash, jiggle and ripple as one stretchy piece. Counts your slaps and drains a stress meter. Like a fidget toy or desk stress ball, on a black neon background.">
+<meta name="claude:search" content="A stress-relief toy page with one glowing purple jelly that has two cheeks. Tap or click either cheek to hear a wet, wobbly slap and watch the jelly squash, jiggle and ripple as one stretchy piece. Counts your slaps and drains a stress meter. A side panel holds two more jellies to unlock: a green Alien at 300 slaps and a peach Human at 500. Like a fidget toy or desk stress ball, on a black neon background.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#000;--ink:#f6e9ff;--dim:#b58fd6;--glow:#c43bff;--hot:#ff4fd8}
+:root{color-scheme:dark;--bg:#000;--ink:#f6e9ff;--dim:#b58fd6;--glow:#c43bff;--hot:#ff4fd8;--line:#5b2a80;--panel:#160822;--track:#1d0b2b;--lo:#8a2be2}
+:root[data-skin=alien]{--ink:#eeffea;--dim:#93d98f;--glow:#3dff3a;--hot:#a6ff3d;--line:#2c6b2a;--panel:#0b1a0a;--track:#0f240e;--lo:#1fae2a}
+:root[data-skin=human]{--ink:#fff1ea;--dim:#d9a992;--glow:#ff9466;--hot:#ffb38f;--line:#6b3b2a;--panel:#1d100b;--track:#2a160f;--lo:#d9774f}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw)}
 h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:700;color:var(--ink);text-shadow:0 0 18px var(--glow)}
 button{font:inherit;color:inherit;cursor:pointer}
-#mute{min-width:44px;min-height:44px;border-radius:22px;border:1px solid #5b2a80;background:#160822;padding:0 16px;font-size:15px}
-#mute:focus-visible,.hit:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-main{flex:1;display:grid;place-items:center;padding:0 16px;touch-action:manipulation}
+#mute{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:15px}
+#mute:focus-visible,.hit:focus-visible,.skin:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+#play{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:center;padding:0 max(16px,4vw) 0 0}
+main{display:grid;place-items:center;padding:0 16px;touch-action:manipulation}
 #stage{position:relative;width:min(100%,1000px,calc((100vh - 230px) * 1.777));aspect-ratio:1672/941}
 #gl,#img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #img{display:none;-webkit-mask-image:linear-gradient(#000 86%,transparent 99%);mask-image:linear-gradient(#000 86%,transparent 99%)}
 .hit{position:absolute;top:19%;height:66%;width:31%;border:0;background:none;border-radius:50%;touch-action:manipulation}
 #hL{left:19%}#hR{left:50.2%}
+#toast{position:absolute;left:50%;top:3%;translate:-50% 0;padding:10px 20px;border-radius:24px;background:var(--panel);border:2px solid var(--hot);font-weight:700;font-size:17px;width:max-content;max-width:min(88vw,520px);text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+#skins{display:flex;flex-direction:column;gap:12px}
+#skins h2{margin:0;font-size:18px;font-weight:500;color:var(--dim)}
+.skin{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--panel);min-height:44px}
+.skin[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 20px -4px var(--glow)}
+.skin img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:10px;background:#000;display:block}
+.skin.locked img{filter:brightness(.13) saturate(0)}
+.lock{position:absolute;left:10px;top:10px;width:88px;aspect-ratio:1.6;display:grid;place-items:center}
+.lock svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.skin b{display:block;font-size:18px;line-height:1.15}
+.skin small{display:block;font-size:14px;line-height:1.3;color:var(--dim)}
+.prog{display:block;height:6px;border-radius:3px;background:var(--track);margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--hot);border-radius:3px}
+.skin.fresh{animation:fresh .8s ease-in-out 3}
+@keyframes fresh{50%{box-shadow:0 0 34px 6px var(--hot)}}
+@media (max-width:899px){
+  body{overflow-y:auto;height:auto;min-height:100%}
+  #play{flex:none;grid-template-columns:minmax(0,1fr);padding:0 16px 8px;align-content:start}
+  main{overflow:hidden;padding:0;margin-inline:-16px}
+  #stage{width:136%;margin-inline:-18%}
+  #skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #skins h2{grid-column:1/-1}
+  .skin{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;text-align:center}
+  .lock{left:8px;top:8px;width:calc(100% - 16px)}
+}
 .word{position:absolute;pointer-events:none;translate:-50% -50%;font-weight:700;font-size:clamp(22px,4vw,40px);color:#fff;text-shadow:0 0 14px var(--hot);animation:word .8s ease-out forwards}
 @keyframes word{from{opacity:1;transform:translateY(0) rotate(var(--r)) scale(.7)}25%{transform:translateY(-14px) rotate(var(--r)) scale(1.1)}to{opacity:0;transform:translateY(-70px) rotate(var(--r)) scale(1)}}
 #hint{margin:0;color:var(--dim);font-size:16px;text-align:center;padding:0 16px}
@@ -30,9 +60,9 @@ footer{flex-wrap:wrap;justify-content:center;gap:10px 28px;padding-bottom:max(18
 .stat{display:flex;align-items:baseline;gap:8px;color:var(--dim)}
 .stat b{font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums}
 #meter{display:flex;align-items:center;gap:10px;color:var(--dim)}
-#bar{width:min(46vw,240px);height:14px;border-radius:7px;background:#1d0b2b;overflow:hidden}
-#fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(90deg,#8a2be2,var(--hot));transition:width .3s}
-@media (prefers-reduced-motion:reduce){.word{animation-duration:.01s}}
+#bar{width:min(46vw,240px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
+#fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(90deg,var(--lo),var(--hot));transition:width .3s}
+@media (prefers-reduced-motion:reduce){.word{animation-duration:.01s}.skin.fresh{animation:none}}
 </style>
 </head>
 <body>
@@ -40,14 +70,18 @@ footer{flex-wrap:wrap;justify-content:center;gap:10px 28px;padding-bottom:max(18
   <h1>Jelly Slap</h1>
   <button id="mute" type="button" aria-pressed="false">Sound on</button>
 </header>
+<div id="play">
 <main>
   <div id="stage">
     <canvas id="gl"></canvas>
     <img id="img" src="jelly.webp" alt="A glowing purple jelly with two round cheeks">
     <button class="hit" id="hL" type="button" aria-label="Slap the left cheek"></button>
     <button class="hit" id="hR" type="button" aria-label="Slap the right cheek"></button>
+    <div id="toast" role="status" aria-live="polite"></div>
   </div>
 </main>
+<aside id="skins" aria-label="Jellies"><h2>Jellies</h2></aside>
+</div>
 <p id="hint">Tap a cheek to slap it. On a keyboard, use the left and right arrow keys.</p>
 <footer>
   <div class="stat">Slaps <b id="count">0</b></div>
@@ -61,10 +95,19 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AR=1672/941;
 
 /* ---- state ---- */
-let state={total:0};
-try{state.total=+localStorage.getItem('jellyslap.total')||0}catch(e){}
+let state={total:0,skin:'jelly'};
+try{state.total=+localStorage.getItem('jellyslap.total')||0;state.skin=localStorage.getItem('jellyslap.skin')||'jelly'}catch(e){}
 let stress=100,muted=false;
-const words=['Slap!','Splat!','Squish!','Wobble!','Smack!','Thwap!','Boing!','Ahh'];
+const SKINS=[
+  {id:'jelly',name:'Jelly',need:0,alt:'A glowing purple jelly with two round cheeks',tint:[1,.4,.9],
+   words:['Slap!','Splat!','Squish!','Wobble!','Smack!','Thwap!','Boing!','Ahh'],snd:{p:1,wob:1,splat:1,crack:1,lfo:9}},
+  {id:'alien',name:'Alien',need:300,alt:'A glowing green alien jelly with two round cheeks',tint:[.5,1,.4],
+   words:['Zorp!','Bloop!','Gleep!','Splat!','Wobble!','Blip!'],snd:{p:1.45,wob:1.5,splat:1.2,crack:.8,lfo:15}},
+  {id:'human',name:'Human',need:500,alt:'A glossy peach-coloured human jelly with two round cheeks',tint:[1,.7,.55],
+   words:['Smack!','Slap!','Ouch!','Whap!','Thwack!','Ahh'],snd:{p:.9,wob:.3,splat:.45,crack:1.6,lfo:8}}
+];
+const pics={};for(const k of SKINS){const im=new Image();im.src=k.id+'.webp';pics[k.id]=im}
+let skin=SKINS[0];
 
 /* ---- jelly physics: springs per cheek, ripples per slap ---- */
 const SP={q:[260,3.2],j:[1300,6],r:[190,3.5],x:[300,5],y:[300,5]};
@@ -83,7 +126,7 @@ function energy(){
 /* ---- WebGL: one image warped as a single stretchy surface ---- */
 const VS=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS=`precision highp float;
-varying vec2 v;uniform sampler2D T;uniform vec4 C[2];uniform vec2 S[2];uniform vec4 R[8];
+varying vec2 v;uniform sampler2D T;uniform vec4 C[2];uniform vec2 S[2];uniform vec4 R[8];uniform vec3 K;
 const float A=${AR.toFixed(4)};
 const vec2 C0=vec2(.611,.52),C1=vec2(1.167,.52),B0=vec2(.611,.84),B1=vec2(1.167,.84);
 vec2 inv(vec2 p,vec2 b,vec4 c,vec2 s){vec2 l=p-b-c.xy;float cs=cos(c.z),sn=sin(c.z);l=vec2(cs*l.x+sn*l.y,-sn*l.x+cs*l.y);return b+l/s;}
@@ -102,7 +145,7 @@ void main(){
   }
   vec2 uv=vec2(q.x/A,q.y);vec3 col=vec3(0.);
   if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)col=texture2D(T,uv).rgb*(1.-smoothstep(.86,.995,uv.y));
-  col=col*(1.+g*.9)+g*.18*vec3(1.,.4,.9)*min(1.,col.b*3.);
+  col=col*(1.+g*.9)+g*.18*K*min(1.,max(col.r,max(col.g,col.b))*3.);
   gl_FragColor=vec4(col,1.);
 }`;
 let gl=null,U={};
@@ -116,7 +159,7 @@ try{
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of ['C','S','R'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of ['C','S','R','K'])U[n]=gl.getUniformLocation(pr,n);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   for(const [k,val] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,val);
 }catch(e){gl=null}
@@ -126,9 +169,11 @@ let ready=false;
 const Cu=new Float32Array(8),Su=new Float32Array(4),Ru=new Float32Array(32);
 function upload(){
   if(!gl)return;
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);ready=true;draw();
+  const im=pics[skin.id];
+  if(!im.complete||!im.naturalWidth){im.addEventListener('load',upload,{once:true});return}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  gl.uniform3fv(U.K,skin.tint);ready=true;draw();
 }
-if(img.complete&&img.naturalWidth)upload();else img.addEventListener('load',upload);
 
 function draw(){
   if(!gl||!ready)return;
@@ -180,26 +225,35 @@ function burst(t,type,f0,f1,q,vol,dec,rate){
 function slapSound(power,side){
   if(muted||!audio())return;
   if(ac.state==='suspended')ac.resume().catch(()=>{});
-  const t=ac.currentTime,v=.6+.4*power,j=(.9+Math.random()*.2)*(side?1.08:1);
-  burst(t,'highpass',3200*j,0,.7,.35*v,.035,1);           // crack
+  const S=skin.snd,t=ac.currentTime,v=.6+.4*power,j=(.9+Math.random()*.2)*(side?1.08:1)*S.p;
+  burst(t,'highpass',3200*j,0,.7,.35*v*S.crack,.035,1);           // crack
   burst(t,'bandpass',1300*j,0,1,.8*v,.1,j);              // smack
-  burst(t+.006,'lowpass',2800*j,320,9,.55*v,.24,.8);     // wet splat
+  burst(t+.006,'lowpass',2800*j,320,9,.55*v*S.splat,.24,.8);     // wet splat
   const o=ac.createOscillator(),g=ac.createGain();       // thump
   o.frequency.setValueAtTime(170*j,t);o.frequency.exponentialRampToValueAtTime(55,t+.13);
   env(g,t,.8*v,.003,.17);o.connect(g).connect(out);o.start(t);o.stop(t+.2);
   const w=ac.createOscillator(),wg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),am=ac.createGain(),ag=ac.createGain();
   w.type='triangle';w.frequency.setValueAtTime(150*j,t);w.frequency.exponentialRampToValueAtTime(95*j,t+.6);
-  lfo.frequency.value=9+Math.random()*2;lg.gain.value=28*j;lfo.connect(lg).connect(w.frequency);  // pitch wobble
+  lfo.frequency.value=S.lfo+Math.random()*2;lg.gain.value=28*j;lfo.connect(lg).connect(w.frequency);  // pitch wobble
   ag.gain.value=.5;am.gain.value=.5;lfo.connect(ag).connect(am.gain);                        // volume wobble
-  env(wg,t,.38*v,.015,.65);
+  env(wg,t,.38*v*S.wob,.015,.65);
   w.connect(am).connect(wg).connect(out);
   w.start(t);lfo.start(t);w.stop(t+.7);lfo.stop(t+.7);
+}
+function chime(){
+  if(muted||!audio())return;
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const t=ac.currentTime+.05;
+  [523,659,784,1047].forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+    env(g,t+i*.09,.22,.01,.5);o.connect(g).connect(out);o.start(t+i*.09);o.stop(t+i*.09+.55);
+  });
 }
 
 /* ---- pop-up word at the tap point ---- */
 function word(px,py){
   const w=document.createElement('div');w.className='word';
-  w.textContent=words[Math.floor(Math.random()*words.length)];
+  w.textContent=skin.words[Math.floor(Math.random()*skin.words.length)];
   w.style.left=px+'%';w.style.top=(py-12)+'%';w.style.setProperty('--r',(Math.random()*24-12)+'deg');
   stage.append(w);setTimeout(()=>w.remove(),900);
 }
@@ -223,6 +277,9 @@ function slap(side,px,py){
   try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
   state.total++;count.textContent=state.total.toLocaleString();
   try{localStorage.setItem('jellyslap.total',state.total)}catch(e){}
+  const u=SKINS.find(k=>k.need&&k.need===state.total);
+  if(u)unlocked(u);
+  cards();
   stress=Math.max(0,stress-4);fill.style.width=stress+'%';
   hint.textContent=stress===0?'Stress gone. Keep going if you like.':stress<50?'Feels better already, right?':'Tap a cheek to slap it. On a keyboard, use the left and right arrow keys.';
 }
@@ -236,6 +293,40 @@ for(const side of ['L','R']){
   });
   btn.addEventListener('click',e=>{if(e.detail===0)slap(side)});
 }
+/* ---- jellies panel: locked until enough slaps ---- */
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const aside=$('skins'),toast=$('toast');
+aside.insertAdjacentHTML('beforeend',SKINS.map(k=>`<button class="skin" id="sk-${k.id}" type="button" aria-pressed="false"><img src="thumb-${k.id}.webp" alt=""><span class="lock">${LOCK}</span><span><b>${k.name}</b><small></small><span class="prog"><i></i></span></span></button>`).join(''));
+function cards(){
+  for(const k of SKINS){
+    const el=$('sk-'+k.id),open=state.total>=k.need;
+    el.classList.toggle('locked',!open);
+    el.querySelector('.lock').hidden=open;
+    el.querySelector('.prog').hidden=open;
+    el.querySelector('.prog i').style.width=Math.min(100,state.total/k.need*100)+'%';
+    el.querySelector('small').textContent=open?(k===skin?'Slapping now':'Tap to switch'):`Unlocks at ${k.need} slaps`;
+    el.setAttribute('aria-pressed',k===skin);
+    el.setAttribute('aria-label',open?k.name:`${k.name}, locked. Unlocks at ${k.need} slaps, ${k.need-state.total} to go`);
+  }
+}
+function useSkin(id){
+  const k=SKINS.find(x=>x.id===id);
+  if(!k)return;
+  if(state.total<k.need){hint.textContent=`${k.name} unlocks at ${k.need} slaps. ${(k.need-state.total).toLocaleString()} to go.`;return}
+  skin=k;state.skin=id;
+  try{localStorage.setItem('jellyslap.skin',id)}catch(e){}
+  document.documentElement.dataset.skin=id;
+  img.src=id+'.webp';img.alt=k.alt;
+  upload();cards();
+}
+let toastT;
+function unlocked(k){
+  toast.textContent=`${k.name} unlocked!`;
+  toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),3800);
+  const el=$('sk-'+k.id);el.classList.add('fresh');setTimeout(()=>el.classList.remove('fresh'),2600);
+  chime();
+}
+for(const k of SKINS)$('sk-'+k.id).addEventListener('click',()=>useSkin(k.id));
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.key==='ArrowLeft'){e.preventDefault();slap('L')}
@@ -250,7 +341,10 @@ setInterval(()=>{if(stress<100){stress=Math.min(100,stress+1);fill.style.width=s
 
 function start(d){
   if(d&&d.total>state.total)state.total=d.total;
+  if(d&&d.skin)state.skin=d.skin;
   count.textContent=state.total.toLocaleString();
+  const k=SKINS.find(x=>x.id===state.skin);
+  useSkin(k&&state.total>=k.need?k.id:'jelly');
 }
 window.claude?.hot?.snapshot?.(()=>state);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
