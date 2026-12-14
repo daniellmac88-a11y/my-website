@@ -36,9 +36,9 @@ main{display:grid;place-items:center;padding:0 16px;touch-action:manipulation}
 .skin{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--panel);min-height:44px}
 .skin[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 20px -4px var(--glow)}
 .skin img{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:10px;background:#000;display:block}
-.skin.locked img{filter:brightness(.13) saturate(0)}
+.skin.locked img{filter:brightness(.6) saturate(.7)}
 .lock{position:absolute;left:10px;top:10px;width:88px;aspect-ratio:1.6;display:grid;place-items:center}
-.lock svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.lock svg{width:38px;height:38px;padding:8px;border-radius:50%;background:#000b;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 #moreBtn.on{border-style:solid;border-color:var(--hot)}
 #moreBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;border-radius:16px;border:2px dashed var(--line);background:none;min-height:56px}
 #moreBtn b{display:block;font-size:18px;line-height:1.15}
@@ -78,7 +78,7 @@ footer{flex-wrap:wrap;justify-content:center;gap:10px 28px;padding-bottom:max(18
 .stat b{font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums}
 #meter{display:flex;align-items:center;gap:10px;color:var(--dim)}
 #bar{width:min(46vw,240px);height:14px;border-radius:7px;background:var(--track);overflow:hidden}
-#fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(90deg,var(--lo),var(--hot));transition:width .3s}
+#fill{height:100%;width:100%;border-radius:7px;background:linear-gradient(90deg,var(--lo),var(--hot));transition:width .8s ease-out}
 @media (prefers-reduced-motion:reduce){.word{animation-duration:.01s}.skin.fresh,#moreBtn.fresh{animation:none}}
 </style>
 </head>
@@ -309,7 +309,7 @@ function slap(side,px,py){
   const u=SKINS.find(k=>k.need&&k.need===state.total);
   if(u)unlocked(u);
   cards();
-  stress=Math.max(0,stress-4);fill.style.width=stress+'%';
+  stress=Math.max(0,stress-1);fill.style.width=stress+'%';
   hint.textContent=stress===0?'Stress gone. Keep going if you like.':stress<50?'Feels better already, right?':'Tap a cheek to slap it. On a keyboard, use the left and right arrow keys.';
 }
 
@@ -380,7 +380,7 @@ mute.addEventListener('click',()=>{
 });
 
 /* stress creeps back slowly while you rest */
-setInterval(()=>{if(stress<100){stress=Math.min(100,stress+1);fill.style.width=stress+'%'}},4000);
+setInterval(()=>{if(stress<100){stress=Math.min(100,stress+1);fill.style.width=stress+'%'}},6000);
 
 function start(d){
   if(d&&d.total>state.total)state.total=d.total;
