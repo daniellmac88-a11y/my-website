@@ -307,7 +307,8 @@ footer a{color:#e6f5c8}
       </ul>
       <p>Prefer email? <span data-email></span></p>
     </div>
-    <form id="lead" novalidate>
+    <form id="lead" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="enquiry">
       <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
       <label for="f-biz">Business name<input id="f-biz" name="business" autocomplete="organization" required></label>
       <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
@@ -329,7 +330,7 @@ footer a{color:#e6f5c8}
         <input id="f-ok" name="consent" type="checkbox" required style="width:22px;min-height:22px;margin:2px 0 0;flex:none">
         <span>You can contact me about this enquiry by email or phone.</span>
       </label>
-      <input type="text" name="_honey" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <input type="text" name="bot-field" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="note" id="note" role="status"></div>
       <button class="btn pri full" type="submit" id="send">Request my review</button>
     </form>
@@ -349,11 +350,10 @@ footer a{color:#e6f5c8}
 {
 /* ---- Edit these to make the site yours ---- */
 const BRAND = "Back2leads";
-const CONTACT_EMAIL = "hello@back2leads.example";
-// Entries are emailed to you by FormSubmit (formsubmit.co). After you click the one-time
-// "Activate Form" email, you can replace the address below with the random code FormSubmit
-// sends you, so your email no longer shows in the page source.
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/daniellmac88@gmail.com";
+const CONTACT_EMAIL = "back2leads@gmail.com";
+// Enquiries are stored by Netlify Forms (the form above has data-netlify="true").
+// Email alerts are set in Netlify: Project > Forms > Form notifications.
+const FORM_ENDPOINT = "/";
 
 const STEPS = [
   ["Day 1","Kick-off","We learn your offer, ideal customer and calendar, and connect to your CRM or take a CSV export."],
@@ -381,7 +381,7 @@ const CHANS = [
 const PLANS = [
   ["Pilot campaign","$500","one-time",["One campaign, up to 5,000 contacts","SMS and email sequence","30 days of reply handling","Results report and next-step plan"],"Start a pilot",""],
   ["Ongoing reactivation","$800","per month",["A new campaign every month","Up to 20,000 contacts","New leads added to sequences automatically","CRM sync and weekly reporting"],"Talk to us","pick"],
-  ["Pay per appointment","$200","setup, then $45 per booked appointment",["For larger lists, by application","Same full service as Ongoing","You only pay more when appointments are booked","Minimum 60-day campaign"],"Apply",""]
+  ["Revenue share","$200","setup, then 4–10% of revenue from customers we bring back",["For larger lists, by application","Same full service as Ongoing","You only pay more when reactivated customers buy","Rate agreed on the call, based on list size and average sale","Minimum 60-day campaign"],"Apply",""]
 ];
 const FAQS = [
   ["Is it legal to text and email old leads?","It depends on how the contacts were collected and where they are. In the US, marketing texts generally need prior express written consent under the TCPA, and carriers require 10DLC registration. In the UK and EU, PECR and GDPR rules apply. Before anything goes out we check how your list was gathered, only contact people you have a lawful basis to message, remove opt-outs and do-not-call numbers, and include opt-out instructions. This isn't legal advice, so check with your own adviser if you're unsure."],
@@ -440,8 +440,8 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if (!form.checkValidity()) { form.reportValidity(); return; }
   const data = Object.fromEntries(new FormData(form));
-  if (data._honey) return; // spam bot filled the hidden field
-  const text = Object.entries(data).filter(([k,v]) => v && k[0] !== "_").map(([k,v]) => `${k}: ${v}`).join("\n");
+  if (data["bot-field"]) return; // spam bot filled the hidden field
+  const text = Object.entries(data).filter(([k,v]) => v && !["form-name","bot-field"].includes(k)).map(([k,v]) => `${k}: ${v}`).join("\n");
   const fallback = () => {
     show("warn", `We couldn't send this online. Please email your details to <b>${esc(CONTACT_EMAIL)}</b>.<br><button class="btn ghost" type="button" id="cp">Copy my details</button>`);
     $("cp").addEventListener("click", async () => {
@@ -452,9 +452,8 @@ form.addEventListener("submit", async e => {
   if (!FORM_ENDPOINT) return fallback();
   $("send").disabled = true; $("send").textContent = "Sending…";
   try {
-    const r = await fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({...data, _subject:`New ${BRAND} enquiry: ${data.business || data.name}`, _template:"table", _captcha:"false"})});
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status);
+    const r = await fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(data).toString()});
+    if (!r.ok) throw new Error(r.status);
     form.reset();
     show("ok", "Thanks, we've got your details. We'll email you within one working day to pick a time.");
   } catch { fallback(); }
