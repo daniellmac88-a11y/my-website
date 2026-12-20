@@ -329,6 +329,7 @@ footer a{color:#e6f5c8}
         <input id="f-ok" name="consent" type="checkbox" required style="width:22px;min-height:22px;margin:2px 0 0;flex:none">
         <span>You can contact me about this enquiry by email or phone.</span>
       </label>
+      <input type="text" name="_honey" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <div class="note" id="note" role="status"></div>
       <button class="btn pri full" type="submit" id="send">Request my review</button>
     </form>
@@ -349,7 +350,10 @@ footer a{color:#e6f5c8}
 /* ---- Edit these to make the site yours ---- */
 const BRAND = "Back2leads";
 const CONTACT_EMAIL = "hello@back2leads.example";
-const FORM_ENDPOINT = ""; // e.g. a Formspree, Basin or your own URL that accepts a JSON POST
+// Entries are emailed to you by FormSubmit (formsubmit.co). After you click the one-time
+// "Activate Form" email, you can replace the address below with the random code FormSubmit
+// sends you, so your email no longer shows in the page source.
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/daniellmac88@gmail.com";
 
 const STEPS = [
   ["Day 1","Kick-off","We learn your offer, ideal customer and calendar, and connect to your CRM or take a CSV export."],
@@ -436,7 +440,8 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if (!form.checkValidity()) { form.reportValidity(); return; }
   const data = Object.fromEntries(new FormData(form));
-  const text = Object.entries(data).filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join("\n");
+  if (data._honey) return; // spam bot filled the hidden field
+  const text = Object.entries(data).filter(([k,v]) => v && k[0] !== "_").map(([k,v]) => `${k}: ${v}`).join("\n");
   const fallback = () => {
     show("warn", `We couldn't send this online. Please email your details to <b>${esc(CONTACT_EMAIL)}</b>.<br><button class="btn ghost" type="button" id="cp">Copy my details</button>`);
     $("cp").addEventListener("click", async () => {
@@ -447,8 +452,9 @@ form.addEventListener("submit", async e => {
   if (!FORM_ENDPOINT) return fallback();
   $("send").disabled = true; $("send").textContent = "Sending…";
   try {
-    const r = await fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(data)});
-    if (!r.ok) throw new Error(r.status);
+    const r = await fetch(FORM_ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify({...data, _subject:`New ${BRAND} enquiry: ${data.business || data.name}`, _template:"table", _captcha:"false"})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status);
     form.reset();
     show("ok", "Thanks, we've got your details. We'll email you within one working day to pick a time.");
   } catch { fallback(); }
