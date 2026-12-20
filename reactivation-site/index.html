@@ -8,7 +8,7 @@
 <meta name="description" content="We re-engage the old leads and past customers already in your database by SMS and email, handle every reply, and put booked appointments on your calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Poppins:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --green:#00463c;--green2:#0b5a4d;--lime:#e6f5c8;--coral:#ff6f59;
@@ -39,8 +39,7 @@ img,svg{max-width:100%}
 /* hero */
 .hero{background:var(--green);color:#fff;position:relative;overflow:hidden;padding-top:20px}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;max-width:1240px;margin:0 auto 40px}
-.brand{font:700 22px var(--head);text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--lime) 0 30%,var(--coral) 31% 100%)}
+.brand{font:700 24px Poppins,var(--head);letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;margin-right:auto}
 nav .links{display:flex;flex-wrap:wrap;gap:4px 20px}
 nav .links a{text-decoration:none;opacity:.85;padding:10px 0}
 nav .links a:hover{opacity:1;text-decoration:underline}
@@ -169,7 +168,7 @@ footer a{color:#e6f5c8}
 
 <header class="hero band">
   <nav aria-label="Main">
-    <a class="brand" href="#top" id="top"><i aria-hidden="true"></i><span data-brand>Wakeback</span></a>
+    <a class="brand" href="#top" id="top"><span data-brand>Back2leads</span></a>
     <div class="links">
       <a href="#how">How it works</a>
       <a href="#roi">ROI calculator</a>
@@ -339,17 +338,17 @@ footer a{color:#e6f5c8}
 
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
-    <a class="brand" href="#top"><span data-brand>Wakeback</span></a>
+    <a class="brand" href="#top"><span data-brand>Back2leads</span></a>
     <span>Database reactivation by SMS and email · <span data-email></span></span>
-    <span>© <span id="yr"></span> <span data-brand>Wakeback</span></span>
+    <span>© <span id="yr"></span> <span data-brand>Back2leads</span></span>
   </div>
 </footer>
 
 <script>
 {
 /* ---- Edit these to make the site yours ---- */
-const BRAND = "Wakeback";
-const CONTACT_EMAIL = "hello@wakeback.example";
+const BRAND = "Back2leads";
+const CONTACT_EMAIL = "hello@back2leads.example";
 const FORM_ENDPOINT = ""; // e.g. a Formspree, Basin or your own URL that accepts a JSON POST
 
 const STEPS = [
